@@ -6,13 +6,15 @@ public class HealthPickup : Pickup
     [SerializeField] private float healthMin = 25;
     [SerializeField] private float healthMax = 50;
 
-    public override void OnPicked()
+    protected override PickupType pickupType => PickupType.Health;
+
+    public float GetHealthMin()
     {
-        base.OnPicked();
+        return healthMin;
+    }
 
-        float health = Random.Range(healthMin, healthMax);
-        Player player = GameManager.GetInstance().GetPlayer();
-
-        player.health.AddHealth(health);
+    public float GetHealthMax()
+    {
+        return healthMax;
     }
 }

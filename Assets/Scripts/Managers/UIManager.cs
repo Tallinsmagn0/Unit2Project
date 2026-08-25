@@ -3,9 +3,12 @@ using TMPro;
 
 public class UIManager : MonoBehaviour
 {
-
+	[Header("Menu Elements")]
     [SerializeField] private GameObject menuCanvas;
     [SerializeField] private GameObject gameOverScreen;
+	[SerializeField] private GameObject creditsTab;
+	
+	[Header("HUD Elements")]
     [SerializeField] private GameObject gameStats;
     [SerializeField] private TMP_Text healthText;
     [SerializeField] private TMP_Text scoreText;
@@ -35,12 +38,14 @@ public class UIManager : MonoBehaviour
     {
         menuCanvas.SetActive(false);
         gameOverScreen.SetActive(false);
+		creditsTab.SetActive(false);
         gameStats.SetActive(true);
     }
 
     private void OnGameEnd()
     {
         gameOverScreen?.SetActive(true);
+		creditsTab.SetActive(true);
         gameStats.SetActive(false);
     }
 
@@ -78,8 +83,6 @@ public class UIManager : MonoBehaviour
     {
         if (GameManager.GetInstance().GetPlayer() != null)
         {
-            Debug.Log("Subscribing to player events");
-
             SubscribePlayerHealth();
             SubscribePlayerPowerUpTimer();
             SubscribePlayerNukeEvents();
@@ -94,9 +97,9 @@ public class UIManager : MonoBehaviour
         if (GameManager.GetInstance().GetPlayer() != null)
         {
             GameManager.GetInstance().GetPlayer().health.OnHealthUpdate -= UpdateHealth;
-            GameManager.GetInstance().GetPlayer().OnPowerUpTimerChange -= UpdateGunPowerUpTimerText;
-            GameManager.GetInstance().GetPlayer().OnCollectNuke -= IncrementNukeList;
-            GameManager.GetInstance().GetPlayer().OnUseNuke -= DecrementNukeList;
+            GameManager.GetInstance().GetPlayer().GetPickupBehaviorController().GetGunPowerUpBehavior().OnPowerUpTimerChange -= UpdateGunPowerUpTimerText;
+            GameManager.GetInstance().GetPlayer().GetPickupBehaviorController().GetNukeBehavior().OnCollectNuke -= IncrementNukeList;
+            GameManager.GetInstance().GetPlayer().GetPickupBehaviorController().GetNukeBehavior().OnUseNuke -= DecrementNukeList;
         }
         isSubscribedToPlayerEvents = false;
     }
@@ -108,23 +111,23 @@ public class UIManager : MonoBehaviour
 
     public void SubscribePlayerPowerUpTimer()
     {
-        GameManager.GetInstance().GetPlayer().OnPowerUpTimerChange += UpdateGunPowerUpTimerText;
+        GameManager.GetInstance().GetPlayer().GetPickupBehaviorController().GetGunPowerUpBehavior().OnPowerUpTimerChange += UpdateGunPowerUpTimerText;
     }
 
     public void SubscribePlayerNukeEvents()
     {
-        GameManager.GetInstance().GetPlayer().OnCollectNuke += IncrementNukeList;
-        GameManager.GetInstance().GetPlayer().OnUseNuke += DecrementNukeList;
+        GameManager.GetInstance().GetPlayer().GetPickupBehaviorController().GetNukeBehavior().OnCollectNuke += IncrementNukeList;
+        GameManager.GetInstance().GetPlayer().GetPickupBehaviorController().GetNukeBehavior().OnUseNuke += DecrementNukeList;
     }
 
     void UpdateHealth(float health)
     {
-        healthText.text = $"Health: {health.ToString("0.0")}";
+        healthText.text = health.ToString("0.0");
     }
 
     void UpdateScore(int score)
     {
-        scoreText.text = $"Score: {score}";
+        scoreText.text = score.ToString();
     }
 
     void UpdateHighScore(int highScore)

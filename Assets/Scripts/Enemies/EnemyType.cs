@@ -4,11 +4,5 @@ public enum EnemyType
     Exploder,
     Shooter,
     MachineGun,
-    Popup
-}
-
-public enum BossPhase
-{
-    PhaseOne,
-    PhaseTwo
+    Big
 }

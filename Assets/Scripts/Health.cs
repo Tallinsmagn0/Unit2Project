@@ -33,7 +33,6 @@ public class Health
         maxHealth = _maxHealth;
         currentHealth = _maxHealth;
         OnHealthUpdate?.Invoke(currentHealth);
-        Debug.Log("Invoked health update");
     }
 
     public Health()
@@ -44,6 +43,11 @@ public class Health
     public float GetHealth()
     {
         return currentHealth;
+    }
+
+    public float GetMaxHealth()
+    {
+        return maxHealth;
     }
 
     public void SetRegenRate(float _healthRegenRate)

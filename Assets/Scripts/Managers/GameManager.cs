@@ -26,59 +26,28 @@ public class GameManager : MonoBehaviour
     // ------ End Singleton Setup ------
 
     [SerializeField] private GameObject playerPrefab;
-    [SerializeField] private GameObject exploderEnemyPrefab;
-    [SerializeField] private GameObject MachineGunEnemyPrefab;
-    [SerializeField] private GameObject meleeEnemyPrefab;
-    [SerializeField] private GameObject shooterEnemyPrefab;
 
     private Player player;
-    private Dictionary<EnemyType, GameObject> enemyTypeToPrefab = new Dictionary<EnemyType, GameObject>();
 
     // Actions
     public UnityEvent OnGameStart;
     public UnityEvent OnGameEnd;
 
-    // References
+    [Header("Manager References")]
     [SerializeField] private ScoreManager scoreManager;
-    [SerializeField] private PickupSpawner pickupSpawner;
+	[SerializeField] private DifficultyManager difficultyManager;
+    [SerializeField] private EnemySpawner enemySpawner;
+	[SerializeField] private PickupSpawner pickupSpawner;
+	
 
-    // Game data
+    [Header("Game Data")]
     [SerializeField] private float bulletLifetime;
-    [SerializeField] private float enemySpawnRate = 7f;
-    [SerializeField] private float spawnRadius = 10f;
 
     // Game State
     bool isGameInProgress = false;
-    bool shouldEnemiesSpawn = false;
-
-    /*
-    TODO
-    main menu
-    game over screen
-    event for game start and stop
-    a way to clean up the game when it's over
-    */
-
     void Awake()
     {
         SetSingleton();
-        SetEnemyPrefabDictionary();
-    }
-
-    void SetEnemyPrefabDictionary()
-    {
-        if (exploderEnemyPrefab != null) {
-           enemyTypeToPrefab[EnemyType.Exploder] = exploderEnemyPrefab; 
-        }
-        if (MachineGunEnemyPrefab != null) {
-           enemyTypeToPrefab[EnemyType.MachineGun] = MachineGunEnemyPrefab;
-        }
-        if (meleeEnemyPrefab != null) {
-           enemyTypeToPrefab[EnemyType.Melee] = meleeEnemyPrefab; 
-        }
-        if (shooterEnemyPrefab != null) {
-           enemyTypeToPrefab[EnemyType.Shooter] = shooterEnemyPrefab;
-        }
     }
 
     public void StartGame()
@@ -88,24 +57,13 @@ public class GameManager : MonoBehaviour
         player = Instantiate(playerPrefab).GetComponent<Player>();
         player.OnDefeated.AddListener(StopGame);
         OnGameStart?.Invoke();
-        StartCoroutine(GameStartRoutine());
     }
 
     public void StopGame()
     {
         scoreManager.SaveHighScore();
         OnGameEnd?.Invoke();
-        shouldEnemiesSpawn = false;
         StartCoroutine(GameStopRoutine());
-    }
-
-    private IEnumerator GameStartRoutine()
-    {
-        yield return new WaitForSeconds(1.0f);
-        shouldEnemiesSpawn = true;
-        SpawnEnemy();
-        StartCoroutine(EnemySpawnRoutine());
-        
     }
 
     private IEnumerator GameStopRoutine()
@@ -121,32 +79,20 @@ public class GameManager : MonoBehaviour
         {
             Destroy(pickup.gameObject);
         }
+        foreach (Bullet bullet in FindObjectsByType<Bullet>(FindObjectsSortMode.None))
+        {
+            Destroy(bullet.gameObject);
+        }
         foreach (NukeBlast nukeBlast in FindObjectsByType<NukeBlast>(FindObjectsSortMode.None))
         {
             Destroy(nukeBlast.gameObject);
         }
     }
-
-    private IEnumerator EnemySpawnRoutine()
-    {
-        while (shouldEnemiesSpawn)
-        {
-            yield return new WaitForSeconds(enemySpawnRate);
-            SpawnEnemy();
-        }
-    }
-
-    void SpawnEnemy()
-    {
-        int randomEnemyIndex = Random.Range(0, enemyTypeToPrefab.Count);
-        GameObject randomEnemyPrefab = enemyTypeToPrefab.ElementAt(randomEnemyIndex).Value;
-        Vector2 spawnPosition = Random.insideUnitCircle.normalized * spawnRadius;
-        Instantiate(randomEnemyPrefab, spawnPosition, Quaternion.identity);
-    }
-
-    public void OnEnemyDefeated(Enemy enemy)
+	
+	public void OnEnemyDefeated(Enemy enemy)
     {
         pickupSpawner.SpawnPickup(enemy.transform.position);
+        SoundManager.GetInstance()?.PlayEnemyDying();
     }
 
     public Player GetPlayer()
@@ -158,6 +104,21 @@ public class GameManager : MonoBehaviour
     {
         return scoreManager;
     }
+	
+	public DifficultyManager GetDifficultyManager()
+    {
+        return difficultyManager;
+    }
+	
+	public EnemySpawner GetEnemySpawner()
+    {
+        return enemySpawner;
+    }
+	
+	public PickupSpawner GetPickupSpawner()
+    {
+        return pickupSpawner;
+    }
 
     public float GetBulletLifetime()
     {
@@ -167,10 +128,5 @@ public class GameManager : MonoBehaviour
     public bool IsGameInProgress()
     {
         return isGameInProgress;
-    }
-
-    public bool ShouldEnemiesSpawn()
-    {
-        return shouldEnemiesSpawn;
     }
 }
